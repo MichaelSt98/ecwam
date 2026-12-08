@@ -20,6 +20,13 @@ elseif( CMAKE_Fortran_COMPILER_ID MATCHES GNU )
   # TODO: This is only needed due to a known bug in the vectorization characteristics of GNU 15, and should
   # fixed in GNU 16. See https://gcc.gnu.org/bugzilla/show_bug.cgi?id=118955 for more information.
   set_source_files_properties( sdice3.F90 PROPERTIES COMPILE_OPTIONS "-fdisable-ipa-simdclone" )
+elseif( CMAKE_Fortran_COMPILER_ID MATCHES "LLVMFlang" )
+  # LLVM assumes FP operations do not trap; with DR_HOOK_TRAPFPE these files trap on
+  # vectorizer padding/masked lanes.
+  set_source_files_properties( mpdecomp.F90 kurtosis.F90
+    PROPERTIES COMPILE_OPTIONS "-fno-slp-vectorize" )
+  set_source_files_properties( stat_nl.F90 nlweigt.F90 sinput_ard.F90 intpol.F90 h_max.F90 gradi.F90
+    PROPERTIES COMPILE_OPTIONS "-fno-vectorize" )
 elseif(CMAKE_Fortran_COMPILER_ID MATCHES "PGI|NVHPC" AND CMAKE_BUILD_TYPE MATCHES "Bit")
   set_source_files_properties(
       w_maxh.F90 sbottom.F90 PROPERTIES OVERRIDE_COMPILE_FLAGS " -g -O1 -Mflushz -Mno-signed-zeros "

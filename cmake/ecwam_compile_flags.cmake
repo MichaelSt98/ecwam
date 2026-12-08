@@ -55,7 +55,7 @@ elseif(CMAKE_Fortran_COMPILER_ID STREQUAL "Flang")
 elseif(CMAKE_Fortran_COMPILER_ID MATCHES "LLVMFlang")
   set(autopromote_flags   "-fdefault-real-8")
 
-  string(REPLACE "-g -O2" "" ${PNAME}_Fortran_FLAGS_BIT ${${PNAME}_Fortran_FLAGS_BIT})
+  string(REPLACE "-g -O2" "" ${PNAME}_Fortran_FLAGS_BIT "${${PNAME}_Fortran_FLAGS_BIT}")
   set(optimization_flags  "-g -O2")
 endif()
 

@@ -131,6 +131,14 @@ ecbuild_add_option( FEATURE OMP_OFFLOAD
                     DESCRIPTION "Enable GPU offload via OpenMP"
                     CONDITION HAVE_LOKI AND ${_HAVE_OMP_OFFLOAD})
 
+# Offload flags for ecWam only, when the bundle's OpenMP_Fortran_FLAGS are host-only
+set( ECWAM_OMP_OFFLOAD_FLAGS "" CACHE STRING "Fortran compile and link flags for OpenMP offload" )
+if( HAVE_OMP_OFFLOAD AND ECWAM_OMP_OFFLOAD_FLAGS )
+  separate_arguments( _ecwam_offload_flags UNIX_COMMAND "${ECWAM_OMP_OFFLOAD_FLAGS}" )
+  add_compile_options( "$<$<COMPILE_LANGUAGE:Fortran>:${_ecwam_offload_flags}>" )
+  add_link_options( ${_ecwam_offload_flags} )
+endif()
+
 # Set default Loki transformation mode (shared with IFS in bundle builds)
 set( LOKI_MODE "scc" CACHE STRING "Transformation mode for Loki source transformations" )
 if( HAVE_LOKI AND NOT LOKI_MODE MATCHES "^(scc|sccs-stack|sccs-hoist)$" )
